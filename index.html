@@ -182,7 +182,21 @@ a{color:inherit}
 .bt-submit .bt-btn::before{background:#003087}
 .bt-submit .bt-btn:hover,.bt-submit .bt-btn:focus-visible{color:#EFEBE4;border-color:#003087}
 .bt-fine{margin:0;font-size:13px;line-height:1.5;color:#5a554b;max-width:520px}
-.bt-status{grid-column:1 / -1;margin:0;font-size:16px;min-height:1.5em}
+.bt-fine a{color:#171717;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:10px 0;margin:-10px 0}
+.bt-fine a:hover,.bt-fine a:focus-visible{color:#003087}
+.bt-status{grid-column:1 / -1;margin:0;font-size:16px;line-height:1.5;min-height:1.5em}
+.bt-status.is-error{color:#9a1c12}
+.bt-field-wide{grid-column:1 / -1}
+.bt-field input[aria-invalid="true"]{border-bottom-color:#9a1c12;box-shadow:0 1.5px 0 #9a1c12}
+.bt-wants.is-invalid legend{color:#9a1c12}
+.bt-legend-note{font-weight:400;color:#5a554b}
+/* spam trap: off-screen, never seen or tabbed to */
+.bt-hp{position:absolute !important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.bt-form{position:relative}
+.bt-submit .bt-btn[aria-busy="true"]{opacity:.75;cursor:progress}
+.bt-submit .bt-btn:disabled{cursor:progress}
+.bt-done{flex:1 1 520px;min-width:0;align-self:center;outline:none}
+.bt-form[hidden],.bt-done[hidden]{display:none !important}
 @media (max-width:620px){.bt-form{grid-template-columns:1fr}}
 
 /* KEYFRAMES */
@@ -586,22 +600,29 @@ html,body{background:#EFEBE4}
         </h2>
         <p class="rv" style="max-width:420px;margin:24px 0 0;font-size:17px;line-height:1.6;color:#3a362f">Get an email when each episode releases, and let us know if you would like an invitation to the show in New York.</p>
       </div>
-      <form class="bt-form rv" style="flex:1 1 520px;min-width:0" data-endpoint="" novalidate>
-        <div class="bt-field"><label for="su-name">Name</label><input id="su-name" name="name" autocomplete="name" required></div>
-        <div class="bt-field"><label for="su-email">Work email</label><input id="su-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="bt-field"><label for="su-company">Company</label><input id="su-company" name="company" autocomplete="organization"></div>
-        <div class="bt-field"><label for="su-role">Role</label><input id="su-role" name="role" autocomplete="organization-title"></div>
+      <form class="bt-form rv" style="flex:1 1 520px;min-width:0" novalidate>
+        <div class="bt-field"><label for="su-first">First name</label><input id="su-first" name="firstName" autocomplete="given-name" maxlength="80" required></div>
+        <div class="bt-field"><label for="su-last">Last name</label><input id="su-last" name="lastName" autocomplete="family-name" maxlength="80" required></div>
+        <div class="bt-field"><label for="su-company">Company</label><input id="su-company" name="company" autocomplete="organization" maxlength="120" required></div>
+        <div class="bt-field"><label for="su-title">Job title</label><input id="su-title" name="jobTitle" autocomplete="organization-title" maxlength="120" required></div>
+        <div class="bt-field bt-field-wide"><label for="su-email">Email address</label><input id="su-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required></div>
+        <!-- Spam trap: hidden from people, filled in by bots. Leave empty. -->
+        <div class="bt-hp" aria-hidden="true"><label for="su-website">Website</label><input id="su-website" name="website" tabindex="-1" autocomplete="off"></div>
         <fieldset class="bt-wants">
-          <legend>I would like to</legend>
-          <label class="bt-check"><input type="checkbox" name="wants" value="episodes" checked> Get notified when episodes release</label>
-          <label class="bt-check"><input type="checkbox" name="wants" value="invitation"> Request an invitation to the show</label>
+          <legend>I would like to <span class="bt-legend-note">(choose one or both)</span></legend>
+          <label class="bt-check"><input id="su-episodes" type="checkbox" name="episodes"> Be notified when new episodes are released</label>
+          <label class="bt-check"><input id="su-invite" type="checkbox" name="invitation"> Request an invitation to the show in New York</label>
         </fieldset>
         <div class="bt-submit">
           <button class="bt-btn" type="submit"><span>Sign up</span><i aria-hidden="true">→</i></button>
-          <p class="bt-fine">By signing up, you agree to receive emails about Badge the Runway. Invitations are limited and confirmed by email.</p>
+          <p class="bt-fine">By signing up, you agree to receive emails about Badge the Runway from The Access Control Collective and HID Global, and you agree that your information will be shared with HID Global, who may contact you about Badge the Runway and related HID products, services and events. You can unsubscribe at any time. Invitations are limited and confirmed by email. <a href="https://www.tacc.me/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> <span aria-hidden="true">|</span> <a href="https://www.hidglobal.com/about/privacy" target="_blank" rel="noopener">HID Privacy Notice</a></p>
         </div>
         <p class="bt-status" role="status" aria-live="polite"></p>
       </form>
+      <div class="bt-done" tabindex="-1" hidden>
+        <p class="bt-display" style="margin:0;font-size:clamp(30px,3.6vw,52px);line-height:.95">You&rsquo;re on the list.</p>
+        <p style="margin:16px 0 0;font-size:17px;line-height:1.6;color:#3a362f;max-width:460px">Thank you for signing up! We&rsquo;ll be in touch based on your selected preferences.</p>
+      </div>
     </div>
   </section>
 
@@ -632,25 +653,115 @@ class Component extends DCLogic {
   //    if the page isn't scrollable (e.g. the canvas overview), everything is shown at once.
   //  - parallax: one rAF-throttled scroll handler moves the hero camera, lifts the title and drifts the carpet band
   componentDidMount() {
-    // Sign-up form: posts to data-endpoint once it is connected.
+    // SIGN-UP FORM
+    // Sends each sign-up straight to the Google Apps Script web app, which checks it and adds a row
+    // to the "Leads" tab of the Google Sheet. The confirmation only appears when the script
+    // confirms the row was saved.
+    //
+    // >>> PASTE YOUR APPS SCRIPT WEB APP URL BETWEEN THE QUOTES BELOW (it ends in /exec) <<<
+    var SIGNUP_URL = 'https://script.google.com/macros/s/AKfycbyEO9--0z2wIxO0zXck0wnNHasWqLkDOrkD3chQwjz4dMqY9g0xIHPnzMKukHYAX8JE/exec';
     (function () {
       var f = document.querySelector('.bt-form'); if (!f) return;
       var st = f.querySelector('.bt-status');
+      var btn = f.querySelector('.bt-submit .bt-btn');
+      var btnLabel = btn.querySelector('span');
+      var done = document.querySelector('.bt-done');
+      var openedAt = Date.now();
+      var sending = false;
+      // One id per sign-up attempt: if the same attempt is sent twice (double tap, retry after a timeout),
+      // the sheet still gets only one row.
+      var newId = function () {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      };
+      var submissionId = newId();
+      var fields = [
+        ['su-first', 'Enter your first name.'],
+        ['su-last', 'Enter your last name.'],
+        ['su-company', 'Enter your company.'],
+        ['su-title', 'Enter your job title.'],
+        ['su-email', 'Enter a valid email address.']
+      ];
+      var wants = f.querySelector('.bt-wants');
+      var say = function (msg, isError) { st.textContent = msg; st.classList.toggle('is-error', !!isError); };
+      var clearMarks = function () {
+        fields.forEach(function (x) { document.getElementById(x[0]).removeAttribute('aria-invalid'); });
+        wants.classList.remove('is-invalid');
+      };
+      f.addEventListener('input', function (e) {
+        if (e.target.getAttribute('aria-invalid')) e.target.removeAttribute('aria-invalid');
+        if (e.target.type === 'checkbox') wants.classList.remove('is-invalid');
+        if (st.classList.contains('is-error')) say('', false);
+      });
+      var setBusy = function (on) {
+        sending = on; btn.disabled = on;
+        btn.setAttribute('aria-busy', on ? 'true' : 'false');
+        btnLabel.textContent = on ? 'Signing up…' : 'Sign up';
+      };
       f.addEventListener('submit', function (e) {
         e.preventDefault();
-        var email = f.querySelector('#su-email'), name = f.querySelector('#su-name');
-        if (!name.value.trim()) { st.textContent = 'Add your name to sign up.'; name.focus(); return; }
-        if (!email.value.trim() || !email.checkValidity()) { st.textContent = 'Enter a valid email address to sign up.'; email.focus(); return; }
-        if (!f.querySelector('input[name="wants"]:checked')) { st.textContent = 'Choose episode updates, an invitation request, or both.'; return; }
-        var url = f.getAttribute('data-endpoint');
-        if (!url) { st.textContent = 'Sign-up opens soon. Check back shortly.'; return; }
-        var btn = f.querySelector('button'); btn.disabled = true; st.textContent = 'Signing you up…';
-        fetch(url, { method: 'POST', body: new FormData(f) }).then(function (r) {
-          if (!r.ok) throw new Error();
-          f.reset(); st.textContent = 'You’re signed up. Watch your inbox for the first episode.';
+        if (sending) return;
+        clearMarks();
+        var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        for (var i = 0; i < fields.length; i++) {
+          var el = document.getElementById(fields[i][0]);
+          var v = el.value.trim();
+          if (!v || (el.type === 'email' && !emailRe.test(v))) {
+            el.setAttribute('aria-invalid', 'true'); el.focus(); say(fields[i][1], true); return;
+          }
+        }
+        var ep = document.getElementById('su-episodes').checked, inv = document.getElementById('su-invite').checked;
+        if (!ep && !inv) {
+          wants.classList.add('is-invalid'); document.getElementById('su-episodes').focus();
+          say('Choose episode notifications, an invitation request, or both.', true); return;
+        }
+        var url = SIGNUP_URL;
+        if (!/^https:\/\/script\.google\.com\//.test(url)) {
+          say('Sign-up isn\u2019t connected yet. Please check back soon.', true); return;
+        }
+        var payload = {
+          submissionId: submissionId,
+          firstName: document.getElementById('su-first').value.trim(),
+          lastName: document.getElementById('su-last').value.trim(),
+          company: document.getElementById('su-company').value.trim(),
+          jobTitle: document.getElementById('su-title').value.trim(),
+          email: document.getElementById('su-email').value.trim(),
+          episodes: ep, invitation: inv,
+          website: document.getElementById('su-website').value,
+          elapsedMs: Date.now() - openedAt
+        };
+        setBusy(true); say('Signing you up…', false);
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, data: data }; });
+        }).then(function (res) {
+          clearTimeout(timer);
+          if (res.status >= 200 && res.status < 300 && res.data && res.data.ok === true) {
+            // Recorded. Swap the form for the confirmation so it can't be sent again by accident.
+            f.reset(); submissionId = newId();
+            f.hidden = true; say('', false);
+            if (done) { done.hidden = false; done.focus(); }
+            return;
+          }
+          var msg = (res.data && res.data.message) ||
+            (res.status === 429 ? 'Too many attempts. Please wait a minute and try again.' :
+             'Something went wrong on our end and your sign-up wasn’t saved. Please try again in a moment.');
+          if (res.data && res.data.field) {
+            var bad = document.getElementById(res.data.field);
+            if (bad) { bad.setAttribute('aria-invalid', 'true'); bad.focus(); }
+          }
+          say(msg, true); setBusy(false);
         }).catch(function () {
-          st.textContent = 'That didn’t go through. Check your connection and try again.';
-        }).then(function () { btn.disabled = false; });
+          clearTimeout(timer);
+          say('We couldn’t reach the server, so your sign-up wasn’t saved. Check your connection and try again.', true);
+          setBusy(false);
+        });
       });
     })();
     // Hero film: make sure it's muted (required for autoplay) and playing; reduced-motion visitors get the still poster.
