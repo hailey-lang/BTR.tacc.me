@@ -246,6 +246,7 @@ body:not(.loading) .loadmsg{opacity:0}
 .when time{font-family:var(--disp);font-size:clamp(28px,3vw,40px);line-height:1;white-space:nowrap;transition:color .3s}
 .when li{transition:padding-left .4s cubic-bezier(.2,.8,.2,1)}
 .when li.in:hover{padding-left:12px}
+.promptly{margin:20px 0 0;text-align:left;font-family:var(--serif);font-style:italic;font-size:clamp(19px,1.8vw,24px);line-height:1.25}
 .when li:hover time{color:var(--blue)}
 .when span{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.2vw,30px);line-height:1.15}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:clamp(48px,6vw,80px);padding-top:28px;border-top:1.5px solid #171717}
@@ -261,17 +262,22 @@ body:not(.loading) .loadmsg{opacity:0}
         <h2 id="ev" class="disp rv-lines"><span class="mask"><span class="ln">One night.</span></span><span class="mask"><span class="ln it" style="--d:.12s">Reserved for <span data-g="first"></span><span class="p1only"> and guest</span>.</span></span></h2>
         <p class="note rv" style="--d:.2s">Be among the first to see the collection designed by Yana Welinder of yanabana, where the credential becomes the design element. After the walk, the collection stays in the room so you can see every look up close.</p>
       </div>
+      <div>
       <ol class="when">
-        <li class="rv" style="--d:.05s"><time>6:00 PM</time><span>Cocktails and mingling</span></li>
-        <li class="rv" style="--d:.15s"><time>7:00 PM</time><span>The runway show</span></li>
-        <li class="rv" style="--d:.25s"><time>7:30 PM</time><span>Up close with the collection</span></li>
-        <li class="rv" style="--d:.35s"><time>8:30 PM</time><span>Guests depart</span></li>
+        <li class="rv" style="--d:0.05s"><time>6:00 PM</time><span>Arrival &amp; Champagne</span></li>
+        <li class="rv" style="--d:0.13s"><time>6:30 PM</time><span>Welcome from HID</span></li>
+        <li class="rv" style="--d:0.21s"><time>6:35 PM</time><span>The Runway Show</span></li>
+        <li class="rv" style="--d:0.29s"><time>6:45 PM</time><span>Up Close with the Collection</span></li>
+        <li class="rv" style="--d:0.37s"><time>7:00 PM</time><span>Cocktails in the Winter Garden</span></li>
+        <li class="rv" style="--d:0.45s"><time>8:30 PM</time><span>Evening Concludes</span></li>
       </ol>
+      <p class="promptly rv" style="--d:.5s">Please note: the show begins promptly at 6:30&nbsp;PM.</p>
+      </div>
     </div>
     <div class="facts rv">
       <div><p class="lbl">Date</p><p>Wednesday, February&nbsp;17, 2027</p></div>
       <div><p class="lbl">Where</p><p>Oasis, 437 Madison Avenue, New York, NY&nbsp;10019</p></div>
-      <div><p class="lbl">Dress code</p><p>All black. Cocktail attire.</p></div>
+      <div><p class="lbl">Dress code</p><p>All black, cocktail attire.</p></div>
       <div><p class="lbl">Reply by</p><p data-rsvp-date></p></div>
     </div>
   </div>
