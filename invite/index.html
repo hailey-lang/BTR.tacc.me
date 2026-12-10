@@ -141,6 +141,11 @@ body:not(.loading) .loadmsg{opacity:0}
 .hello h1 .it{display:block;text-transform:none;font-size:.62em;line-height:1;margin-top:.12em;letter-spacing:-.025em}
 .hello .lede{font-size:clamp(17px,1.5vw,20px);line-height:1.6;max-width:31em;color:#ddd7cb}
 .hello .lede strong{color:var(--bone);font-weight:600}
+.cue{justify-self:start;display:inline-flex;align-items:center;gap:14px;min-height:48px;margin-top:6px;padding:0 20px 0 22px;border:1.5px solid var(--bone);border-radius:999px;color:var(--bone);text-decoration:none;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;transition:background .25s,color .25s}
+.cue:hover{background:var(--bone);color:var(--ink)}
+.cue:focus-visible{outline:2px solid var(--bone);outline-offset:4px}
+.on .cue svg{animation:cue 1.8s ease-in-out 2.2s infinite}
+@keyframes cue{0%,100%{transform:translateY(-2px)}50%{transform:translateY(5px)}}
 .plusline{display:inline-flex;align-items:center;gap:10px;margin-top:-8px;color:var(--bone)}
 .plusline::before{content:"+1";font-family:var(--disp);font-size:15px;letter-spacing:.02em;padding:3px 8px;border:1px solid var(--line);border-radius:999px}
 .stamp{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--go)}
@@ -206,6 +211,7 @@ body:not(.loading) .loadmsg{opacity:0}
       <p class="lede rise d2">HID Global, in partnership with The Access Control Collective, invites you to <strong>Badge the Runway</strong> during Fashion Week in New York: one night, one runway, and a collection inspired by the badge. Invitations are limited. This one was issued to you, <span data-g="title"></span> of <span data-g="company"></span><span class="p1only">, and includes a guest</span>.</p>
       <p class="lbl rise d3">Wednesday, February 17, 2027 · New York City</p>
       <p class="lbl rise d3 p1only plusline">You and a guest</p>
+      <a class="cue rise d4" href="#rsvp"><span>Scroll down to RSVP</span><svg aria-hidden="true" width="18" height="26" viewBox="0 0 18 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 1v23"></path><path d="M1.5 16.5 9 24l7.5-7.5"></path></svg></a>
     </div>
     <figure class="stage" id="stage" style="margin:0">
       <div class="dropwrap drop"><div class="cred" id="cred" role="img" aria-label="">
@@ -386,7 +392,7 @@ body:not(.loading) .loadmsg{opacity:0}
   <div class="wrap">
     <button class="chairbtn rv" id="chair" type="button" aria-label="Wiggle the chair"><img class="chair" src="../chair-h.png" alt=""></button>
     <span class="shadow" aria-hidden="true"></span>
-    <h2 class="disp rv-lines novip"><span class="mask"><span class="ln">Your place is held.</span></span><span class="mask"><span class="ln it" style="--d:.12s">Just bring yourself.</span></span></h2>
+    <h2 class="disp rv-lines novip"><span class="mask"><span class="ln">We&rsquo;ve saved your seat.</span></span><span class="mask"><span class="ln it" style="--d:.12s">Just bring yourself.</span></span></h2>
     <h2 class="disp rv-lines viponly"><span class="mask"><span class="ln">Take a seat.</span></span><span class="mask"><span class="ln it" style="--d:.12s">This one is yours.</span></span></h2>
     <p class="tag rv novip" style="--d:.25s">Reserved for <b><span data-g="full"></span><span class="p1only"> and guest</span></b></p>
     <p class="tag rv viponly" style="--d:.25s">Name on the chair <b data-g="full"></b></p>
@@ -647,6 +653,10 @@ body:not(.loading) .loadmsg{opacity:0}
     if (g.rsvp) pick(g.rsvp === 'accepted' ? 'accept' : 'decline');
     showRsvp(g.rsvp || 'form');
   }
+  $('.cue').addEventListener('click', ev => {
+    ev.preventDefault();
+    $('#rsvp').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
   $$('.pick').forEach(b => b.addEventListener('click', () => pick(b.dataset.reply)));
   $$('[data-change]').forEach(b => b.addEventListener('click', () => {
     showRsvp('form'); $$('#rsvp-form-state .rv').forEach(el => el.classList.add('in')); $('#rsvp-h').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
