@@ -208,7 +208,7 @@ body:not(.loading) .loadmsg{opacity:0}
     <div class="hello" id="hello">
       <p class="stamp rise"><i aria-hidden="true"></i>Access granted</p>
       <h1 id="hi" class="disp rise d1"><span data-g="first"></span>,<span class="it">you&rsquo;re on the list.</span></h1>
-      <p class="lede rise d2">HID Global, in partnership with The Access Control Collective, invites you to <strong>Badge the Runway</strong> during Fashion Week in New York: one night, one runway, and a collection inspired by the badge. Invitations are limited. This one was issued to you, <span data-g="title"></span> of <span data-g="company"></span><span class="p1only">, and includes a guest</span>.</p>
+      <p class="lede rise d2">HID, in partnership with The Access Control Collective, invites you to <strong>Badge the Runway</strong> during Fashion Week in New York: one night, one runway, and a collection inspired by the badge. Invitations are limited. This one was issued to you at <span data-g="company"></span><span class="p1only">, and includes a guest</span>.</p>
       <p class="lbl rise d3">Wednesday, February 17, 2027 · New York City</p>
       <p class="lbl rise d3 p1only plusline">You and a guest</p>
       <a class="cue rise d4" href="#rsvp"><span>Scroll down to RSVP</span><svg aria-hidden="true" width="18" height="26" viewBox="0 0 18 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 1v23"></path><path d="M1.5 16.5 9 24l7.5-7.5"></path></svg></a>
@@ -223,8 +223,7 @@ body:not(.loading) .loadmsg{opacity:0}
           <div class="photo" data-g="initials"></div>
           <div class="meta">
             <span>Issued to<b data-g="full"></b></span>
-            <span>Title<b data-g="title"></b></span>
-            <span>Company<b data-g="company"></b></span>
+                        <span>Company<b data-g="company"></b></span>
           </div>
           <div class="name"><span data-g="first" data-scr></span><br><span data-g="last" data-scr></span></div>
           <div class="ev">Badge the Runway</div>
@@ -344,7 +343,7 @@ body:not(.loading) .loadmsg{opacity:0}
         </div>
         <p class="rerr" id="rerr" role="alert"></p>
         <button class="send" id="send" type="submit">Send my reply <span aria-hidden="true">&rarr;</span></button>
-        <p class="fine">Badge the Runway is being filmed for an upcoming docuseries. By attending, you agree that you may appear in photos and video from the evening, which HID Global and The Access Control Collective may use in the series and related promotion.</p>
+        <p class="fine">Badge the Runway is being filmed for an upcoming docuseries. By attending, you agree that you may appear in photos and video from the evening, which HID and The Access Control Collective may use in the series and related promotion.</p>
       </form>
     </div>
     <div id="rsvp-yes" hidden>
@@ -415,12 +414,12 @@ body:not(.loading) .loadmsg{opacity:0}
   <div class="wrap">
     <h2 class="disp rv-lines"><span class="mask"><span class="ln">Badge</span></span><span class="mask"><span class="ln it" style="--d:.12s">the Runway</span></span><span class="mask"><span class="ln where" style="--d:.2s">New York, February 2027</span></span></h2>
     <div>
-      <div class="logos rv" style="--d:.2s"><img src="../hid-logo.png" alt="HID Global"><span>&times;</span><img src="../tacc-logo.png" alt="The Access Control Collective"></div>
-      <p class="lbl" style="margin-top:14px">Presented by HID Global in partnership with The Access Control Collective</p>
+      <div class="logos rv" style="--d:.2s"><img src="../hid-logo.png" alt="HID"><span>&times;</span><img src="../tacc-logo.png" alt="The Access Control Collective"></div>
+      <p class="lbl" style="margin-top:14px">Presented by HID in partnership with The Access Control Collective</p>
     </div>
   </div>
   <div class="wrap"><p class="private rv" style="--d:.3s">This invitation was issued to <span data-g="full"></span> and is personal to you. Please don&rsquo;t forward it.</p>
-  <p class="private" style="margin-top:12px">Badge the Runway is being filmed for an upcoming docuseries. By attending, you agree that you may appear in photos and video from the evening, which HID Global and The Access Control Collective may use in the series and related promotion.</p></div>
+  <p class="private" style="margin-top:12px">Badge the Runway is being filmed for an upcoming docuseries. By attending, you agree that you may appear in photos and video from the evening, which HID and The Access Control Collective may use in the series and related promotion.</p></div>
 </section>
 </main>
 
@@ -429,7 +428,7 @@ body:not(.loading) .loadmsg{opacity:0}
   // ---------- GUEST DATA ----------
   // Prototype: the demo guest is built in. In the live version each invitation link carries only a random id
   // (#k3f9w2…); the page looks that id up in the private guest sheet and fills in the same fields below.
-  const DEMO = { id: 'demo-lee', first: 'Lee', last: 'Odess', title: 'CEO', company: 'TACC', email: 'lee@example.com',
+  const DEMO = { id: 'demo-lee', first: 'Lee', last: 'Odess', company: 'TACC', email: 'lee@example.com',
                  plusOne: /plus1/.test(location.hash), vip: /vip/.test(location.hash), rsvp: '', guestName: '' };
   // One reply-by date for every guest. Round two (January 11): change to 'Friday, January 29'.
   const RSVP_DATE = 'Friday, January 8';
@@ -444,10 +443,9 @@ body:not(.loading) .loadmsg{opacity:0}
   function fill(g) {
     const initials = ((g.first || '')[0] || '') + ((g.last || '')[0] || '');
     let h = 0; for (const ch of String(g.id || g.first + g.last)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const vals = { first: g.first, last: g.last, full: (g.first + ' ' + g.last).trim(), title: g.title,
-      company: g.company, initials: initials.toUpperCase(), number: 'No. ' + String(h % 9000 + 1000) };
+    const vals = { first: g.first, last: g.last, full: (g.first + ' ' + g.last).trim(), company: g.company, initials: initials.toUpperCase(), number: 'No. ' + String(h % 9000 + 1000) };
     $$('[data-g]').forEach(el => { const v = vals[el.dataset.g]; if (v) el.textContent = v; });
-    $('#cred').setAttribute('aria-label', 'Badge the Runway credential issued to ' + vals.full + ', ' + g.title + ', ' + g.company + ', VIP guest');
+    $('#cred').setAttribute('aria-label', 'Badge the Runway credential issued to ' + vals.full + ', ' + g.company + ', VIP guest');
     document.title = 'Invitation for ' + vals.full;
     body.classList.toggle('plus1', !!g.plusOne);
     body.classList.toggle('vip', !!g.vip);
@@ -618,7 +616,7 @@ body:not(.loading) .loadmsg{opacity:0}
 
   // ---------- RSVP ----------
   $$('[data-rsvp-date]').forEach(el => { el.textContent = RSVP_DATE; });
-  const EV = { start: '20270217T230000Z', end: '20270218T013000Z', title: 'Badge the Runway, presented by HID Global',
+  const EV = { start: '20270217T230000Z', end: '20270218T013000Z', title: 'Badge the Runway, presented by HID',
                where: 'Oasis, 437 Madison Avenue, New York, NY 10019' };
   let guest = null, choice = '';
   function showRsvp(state, fresh) {
