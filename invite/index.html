@@ -431,7 +431,22 @@ body:not(.loading) .loadmsg{opacity:0}
                  plusOne: /plus1/.test(location.hash), vip: /vip/.test(location.hash), rsvp: '', guestName: '' };
   // One reply-by date for every guest. Round two (January 11): change to 'Friday, January 29'.
   const RSVP_DATE = 'Friday, January 8';
-  const INVITE_API = 'https://script.google.com/macros/s/AKfycbyEO9--0z2wIxO0zXck0wnNHasWqLkDOrkD3chQwjz4dMqY9g0xIHPnzMKukHYAX8JE/exec'; // the BTR Leads web app: looks up one guest by their private code
+  // The BTR Leads web app, which looks up one guest by their private code. The newest deployment is tried
+  // first; if it can't be reached or doesn't answer properly, the earlier one is used, so no guest is ever stuck.
+  const INVITE_APIS = ['https://script.google.com/macros/s/AKfycbxNt0-MZ0f_Y51ZWsttqcSNvlbEZ4-TMv89ZXNa0qbrbz2KujV0ByK6Rwa14v1tEigQxA/exec',
+                       'https://script.google.com/macros/s/AKfycbyEO9--0z2wIxO0zXck0wnNHasWqLkDOrkD3chQwjz4dMqY9g0xIHPnzMKukHYAX8JE/exec'];
+  const INVITE_API = INVITE_APIS[0];
+  async function callApi(build) {
+    let lastErr;
+    for (const url of INVITE_APIS) {
+      try {
+        const r = await fetch(...build(url));
+        const d = await r.json();
+        if (d && typeof d.ok === 'boolean') return d;   // a real answer from the script
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('unreachable');
+  }
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -467,8 +482,7 @@ body:not(.loading) .loadmsg{opacity:0}
     const id = location.hash.slice(1);
     if (INVITE_API && id) {
       try {
-        const r = await fetch(INVITE_API + '?invite=' + encodeURIComponent(id));
-        const d = await r.json();
+        const d = await callApi(url => [url + '?invite=' + encodeURIComponent(id)]);
         if (d && d.ok && d.guest) return Object.assign({ id }, d.guest);
         return { error: (d && d.error) || 'invalid' };
       } catch (e) { return { error: 'network' }; }
@@ -672,9 +686,8 @@ body:not(.loading) .loadmsg{opacity:0}
     try {
       let d;
       if (INVITE_API) {
-        const r = await fetch(INVITE_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'rsvp', code: guest.id, reply: choice, email, guestName }) });
-        d = await r.json();
+        d = await callApi(url => [url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'rsvp', code: guest.id, reply: choice, email, guestName }) }]);
       } else {
         d = { ok: true, rsvp: choice === 'accept' ? 'accepted' : 'declined', email, emailed: choice === 'accept' ? true : null };
       }
